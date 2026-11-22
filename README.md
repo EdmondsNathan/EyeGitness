@@ -1,10 +1,6 @@
 # EyeGitness v1.0.0
 
-A keyboard-driven Git TUI for managing your git repos.
-
-## v2.0.0
-EyeGitness is currently being rewritten in Rust! While it is still currently in pre-alpha, you can check out the Rust branch [here](https://github.com/EdmondsNathan/EyeGitness/tree/rust).
-v2.0.0 Will aim to have feature-parity with the current Python version, but it is being designed to be more extensible and allow many more features.
+A keyboard-driven Git TUI for managing your git repos written in Python.
 
 ## Overview
 
@@ -117,17 +113,6 @@ Views are functional: each render cycle recomputes the display from current stat
 - **Periodic refresh** — A 0.5-second refresh interval picks up external changes (e.g., file edits in another terminal) without manual reload, while keeping CPU usage negligible.
 - **Functional rendering** — Recomputing views from state on each cycle avoids stale UI bugs at the cost of minimal overhead — acceptable given the small data sizes typical of Git status output.
 
-## Future Improvements
-
-- Branch management (create, switch, delete, merge)
-- Merge conflict resolution with side-by-side diff view
-- Stash support (stash, pop, list, apply)
-- File-level patch staging (hunk-by-hunk selection)
-- Configurable key bindings
-- Search and filtering within file lists and diffs
-- Remote operations (fetch, pull, push) with progress display
-- Blame view with commit attribution
-
 ## Skills Demonstrated
 
 - **Python development** — Modular architecture, type annotations, and clean separation of concerns.
@@ -135,6 +120,10 @@ Views are functional: each render cycle recomputes the display from current stat
 - **Git internals** — Direct integration with Git's CLI, parsing of status, diff, and log output formats.
 - **Software architecture** — Centralized state management, functional rendering, and a modular view system.
 - **UX for developer tools** — Vim-style keybindings, contextual status hints, and a workflow designed around real Git usage patterns.
+
+## v2.0.0
+EyeGitness is currently being rewritten in Rust! While it is still currently in pre-alpha, you can check out the Rust branch [here](https://github.com/EdmondsNathan/EyeGitness/tree/rust).
+v2.0.0 Will aim to have feature-parity with the current Python version, but it is being designed to be more extensible and allow many more features.
 
 ## License
 
