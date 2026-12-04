@@ -121,10 +121,6 @@ Views are functional: each render cycle recomputes the display from current stat
 - **Software architecture** — Centralized state management, functional rendering, and a modular view system.
 - **UX for developer tools** — Vim-style keybindings, contextual status hints, and a workflow designed around real Git usage patterns.
 
-## v2.0.0
-EyeGitness is currently being rewritten in Rust! While it is still currently in pre-alpha, you can check out the Rust branch [here](https://github.com/EdmondsNathan/EyeGitness/tree/rust).
-v2.0.0 Will aim to have feature-parity with the current Python version, but it is being designed to be more extensible and allow many more features.
-
 ## License
 
 [CC0 1.0 Universal](Licenses/LICENSE.txt)
