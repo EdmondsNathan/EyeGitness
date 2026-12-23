@@ -1,9 +1,11 @@
 from pathlib import Path
 
+from eyegitness.domain.repository import RepositoryPath
+
 from ..runner import run_git
 
 
-def discover_repository(path: Path) -> Path:
+def discover_repository(path: Path) -> RepositoryPath:
     """Return the Git repository root from the specified path."""
     output = run_git("rev-parse", "--show-toplevel", cwd=path)
-    return Path(output.removesuffix("\n"))
+    return RepositoryPath(Path(output.removesuffix("\n")))
