@@ -1,3 +1,4 @@
+import os
 import subprocess
 from pathlib import Path
 
@@ -11,12 +12,12 @@ def run_git(*args: str, cwd: Path) -> str:
             ["git", *args],
             cwd=cwd,
             capture_output=True,
-            text=True,
             check=True,
         )
     except OSError as error:
         raise GitIOError(f"Git IO Error: {error}") from error
     except subprocess.CalledProcessError as error:
-        raise GitCommandError(f"Git Command Error: {error.stderr.strip() or error}") from error
+        message = os.fsdecode(error.stderr.strip())
+        raise GitCommandError(f"Git Command Error: {message or error}") from error
 
-    return result.stdout
+    return os.fsdecode(result.stdout)

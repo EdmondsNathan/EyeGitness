@@ -10,7 +10,7 @@ from eyegitness.git.runner import run_git
 
 def test_run_git_success(tmp_path: Path) -> None:
     with patch("eyegitness.git.runner.subprocess.run") as mock_run:
-        mock_run.return_value.stdout = "example output\n"
+        mock_run.return_value.stdout = b"example output\n"
 
         result = run_git("status", "--porcelain=v1", "-z", cwd=tmp_path)
 
@@ -19,7 +19,6 @@ def test_run_git_success(tmp_path: Path) -> None:
             ["git", "status", "--porcelain=v1", "-z"],
             cwd=tmp_path,
             capture_output=True,
-            text=True,
             check=True,
         )
 
