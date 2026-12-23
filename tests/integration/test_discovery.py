@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-import eyegitness.git as git
+from eyegitness import git
 
 
 def test_discover_repository_root(tmp_path: Path) -> None:
