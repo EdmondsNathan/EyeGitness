@@ -1,4 +1,4 @@
-def main():
+def main() -> None:
     print("EyeGitness v2.0.0dev0")
 
 
