@@ -1,7 +1,7 @@
 import subprocess
 from pathlib import Path
 
-from .exceptions import GitCommandError, GitIOError
+from eyegitness.git.exceptions import GitCommandError, GitIOError
 
 
 def run_git(*args: str, cwd: Path) -> str:
