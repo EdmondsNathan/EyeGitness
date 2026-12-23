@@ -5,19 +5,16 @@ import eyegitness.git as git
 from eyegitness.domain import FileStatus, GitFile, NormalState, RepositoryPath, UntrackedState
 
 
-def test_status_empty_repository(tmp_path: Path) -> None:
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-
-    assert git.status(RepositoryPath(tmp_path)) == []
+def test_status_empty_repository(git_repo: Path) -> None:
+    assert git.status(RepositoryPath(git_repo)) == []
 
 
-def test_status_changed_and_untracked_files(tmp_path: Path) -> None:
-    subprocess.run(["git", "init", "--quiet"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "config", "status.renames", "true"], cwd=tmp_path, check=True)
+def test_status_changed_and_untracked_files(git_repo: Path) -> None:
+    subprocess.run(["git", "config", "status.renames", "true"], cwd=git_repo, check=True)
 
-    (tmp_path / "modified.py").write_text("original\n")
-    (tmp_path / "old.py").write_text("rename me\n")
-    subprocess.run(["git", "add", "modified.py", "old.py"], cwd=tmp_path, check=True)
+    (git_repo / "modified.py").write_text("original\n")
+    (git_repo / "old.py").write_text("rename me\n")
+    subprocess.run(["git", "add", "modified.py", "old.py"], cwd=git_repo, check=True)
     subprocess.run(
         [
             "git",
@@ -26,18 +23,18 @@ def test_status_changed_and_untracked_files(tmp_path: Path) -> None:
             "-m",
             "Initial commit",
         ],
-        cwd=tmp_path,
+        cwd=git_repo,
         check=True,
     )
 
-    (tmp_path / "modified.py").write_text("modified\n")
-    (tmp_path / "added.py").write_text("added\n")
-    subprocess.run(["git", "add", "added.py"], cwd=tmp_path, check=True)
-    subprocess.run(["git", "mv", "old.py", "new.py"], cwd=tmp_path, check=True)
-    (tmp_path / "untracked").mkdir()
-    (tmp_path / "untracked" / "new file.txt").touch()
+    (git_repo / "modified.py").write_text("modified\n")
+    (git_repo / "added.py").write_text("added\n")
+    subprocess.run(["git", "add", "added.py"], cwd=git_repo, check=True)
+    subprocess.run(["git", "mv", "old.py", "new.py"], cwd=git_repo, check=True)
+    (git_repo / "untracked").mkdir()
+    (git_repo / "untracked" / "new file.txt").touch()
 
-    assert set(git.status(RepositoryPath(tmp_path))) == {
+    assert set(git.status(RepositoryPath(git_repo))) == {
         GitFile(path=Path("modified.py"), state=NormalState(None, FileStatus.MODIFIED)),
         GitFile(path=Path("added.py"), state=NormalState(FileStatus.ADDED, None)),
         GitFile(

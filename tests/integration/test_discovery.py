@@ -1,4 +1,3 @@
-import subprocess
 from pathlib import Path
 
 import pytest
@@ -6,18 +5,15 @@ import pytest
 from eyegitness import git
 
 
-def test_discover_repository_root(tmp_path: Path) -> None:
-    subprocess.run(["git", "init"], cwd=tmp_path, check=True)
-
-    assert git.discover_repository(tmp_path) == tmp_path
+def test_discover_repository_root(git_repo: Path) -> None:
+    assert git.discover_repository(git_repo) == git_repo
 
 
-def test_discover_repository_from_nested_directory(tmp_path: Path) -> None:
-    subprocess.run(["git", "init"], cwd=tmp_path, check=True)
-    nested = tmp_path / "src" / "eyegitness"
+def test_discover_repository_from_nested_directory(git_repo: Path) -> None:
+    nested = git_repo / "src" / "eyegitness"
     nested.mkdir(parents=True)
 
-    assert git.discover_repository(nested) == tmp_path
+    assert git.discover_repository(nested) == git_repo
 
 
 def test_discover_repository_outside_repository(tmp_path: Path) -> None:
