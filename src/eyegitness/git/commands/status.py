@@ -1,0 +1,89 @@
+from pathlib import Path
+
+from eyegitness.domain.git_file import (
+    ConflictedState,
+    ConflictKind,
+    FileState,
+    FileStatus,
+    GitFile,
+    NormalState,
+    UntrackedState,
+)
+from eyegitness.domain.repository import RepositoryPath
+from eyegitness.git.exceptions import GitParseError
+from eyegitness.git.runner import run_git
+
+
+def status(path: RepositoryPath) -> list[GitFile]:
+    """Return the status of changed and untracked repository files."""
+    output = run_git("status", "--porcelain=v1", "-z", "--untracked-files=all", cwd=path)
+    return _parse_status(output)
+
+
+def _parse_status(output: str) -> list[GitFile]:
+    if not output:
+        return []
+
+    if not output.endswith("\0"):
+        raise GitParseError("Missing NUL terminator in status output.")
+
+    files: list[GitFile] = []
+    fields = iter(output[:-1].split("\0"))
+
+    for record in fields:
+        if len(record) < 4 or record[2] != " ":
+            raise GitParseError(f"Malformed status record: {record!r}")
+
+        state = _parse_xy(record[:2])
+        path = Path(record[3:])
+        original_path = None
+
+        if _has_original_path(state):
+            original = next(fields, None)
+
+            if not original:
+                raise GitParseError(f"Missing original path for {path!s}")
+
+            original_path = Path(original)
+
+        files.append(
+            GitFile(
+                path=path,
+                state=state,
+                original_path=original_path,
+            )
+        )
+
+    return files
+
+
+def _parse_xy(xy: str) -> FileState:
+    if xy == "??":
+        return UntrackedState()
+
+    if xy in ConflictKind:
+        return ConflictedState(kind=ConflictKind(xy))
+
+    return NormalState(
+        index=_parse_file_status(xy[0]),
+        working_tree=_parse_file_status(xy[1]),
+    )
+
+
+def _parse_file_status(char: str) -> FileStatus | None:
+    if char == " ":
+        return None
+
+    try:
+        return FileStatus(char)
+    except ValueError as error:
+        raise GitParseError(f"Invalid status character: {char!r}") from error
+
+
+def _has_original_path(state: FileState) -> bool:
+    if isinstance(state, NormalState):
+        statuses = (FileStatus.RENAMED, FileStatus.COPIED)
+
+        return state.index in statuses or state.working_tree in statuses
+
+    return False
