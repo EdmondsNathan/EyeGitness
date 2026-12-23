@@ -11,11 +11,11 @@ run:
     uv run eyegitness
 
 # Check for linting issues
-lint:
+lint-check:
     uv run ruff check .
 
 # Automatically fix linting issues
-fix:
+lint:
     uv run ruff check --fix .
 
 # Verify formatting
