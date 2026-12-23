@@ -1,8 +1,7 @@
 from pathlib import Path
 
 from eyegitness.domain.repository import RepositoryPath
-
-from ..runner import run_git
+from eyegitness.git.runner import run_git
 
 
 def discover_repository(path: Path) -> RepositoryPath:
