@@ -35,7 +35,7 @@ test:
     uv run pytest
 
 # Run all quality checks
-check: lint format-check typecheck test
+check: lint-check format-check typecheck test
 
 # Build the Python package
 build:
