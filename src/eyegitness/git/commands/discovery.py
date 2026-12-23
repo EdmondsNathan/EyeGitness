@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from eyegitness.git.runner import run_git
+from ..runner import run_git
 
 
 def discover_repository(path: Path) -> Path:
