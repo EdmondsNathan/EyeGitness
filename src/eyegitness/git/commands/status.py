@@ -21,16 +21,19 @@ def status(repository: RepositoryPath) -> list[GitFile]:
 
 
 def _parse_status(output: str) -> list[GitFile]:
+    # Validate Status Output
     if not output:
         return []
 
     if not output.endswith("\0"):
         raise GitParseError("Missing NUL terminator in status output.")
 
+    # Iterate Over NUL-Separated Fields
     files: list[GitFile] = []
     fields = iter(output[:-1].split("\0"))
 
     for record in fields:
+        # Parse Status Record
         if len(record) < 4 or record[2] != " ":
             raise GitParseError(f"Malformed status record: {record!r}")
 
@@ -38,6 +41,7 @@ def _parse_status(output: str) -> list[GitFile]:
         path = Path(record[3:])
         original_path = None
 
+        # Consume Original Path for Renames and Copies
         if _has_original_path(state):
             original = next(fields, None)
 
@@ -46,6 +50,7 @@ def _parse_status(output: str) -> list[GitFile]:
 
             original_path = Path(original)
 
+        # Collect File Status
         files.append(
             GitFile(
                 path=path,
@@ -58,12 +63,14 @@ def _parse_status(output: str) -> list[GitFile]:
 
 
 def _parse_xy(xy: str) -> FileState:
+    # Identify Untracked and Conflicted Files
     if xy == "??":
         return UntrackedState()
 
     if xy in ConflictKind:
         return ConflictedState(kind=ConflictKind(xy))
 
+    # Decode Index and Working Tree Status
     return NormalState(
         index=_parse_file_status(xy[0]),
         working_tree=_parse_file_status(xy[1]),
