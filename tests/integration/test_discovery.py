@@ -1,3 +1,4 @@
+import asyncio
 from pathlib import Path
 
 import pytest
@@ -6,23 +7,23 @@ from eyegitness import git
 
 
 def test_discover_repository_root(git_repo: Path) -> None:
-    assert git.discover_repository(git_repo) == git_repo
+    assert asyncio.run(git.discover_repository(git_repo)) == git_repo
 
 
 def test_discover_repository_from_nested_directory(git_repo: Path) -> None:
     nested = git_repo / "src" / "eyegitness"
     nested.mkdir(parents=True)
 
-    assert git.discover_repository(nested) == git_repo
+    assert asyncio.run(git.discover_repository(nested)) == git_repo
 
 
 def test_discover_repository_outside_repository(tmp_path: Path) -> None:
     with pytest.raises(git.GitCommandError):
-        git.discover_repository(tmp_path)
+        asyncio.run(git.discover_repository(tmp_path))
 
 
 def test_discover_repository_missing_directory(tmp_path: Path) -> None:
     missing = tmp_path / "missing"
 
     with pytest.raises(git.GitIOError):
-        git.discover_repository(missing)
+        asyncio.run(git.discover_repository(missing))

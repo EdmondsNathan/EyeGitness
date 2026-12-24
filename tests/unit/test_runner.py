@@ -1,6 +1,7 @@
+import asyncio
 import subprocess
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -9,52 +10,67 @@ from eyegitness.git.runner import run_git
 
 
 def test_run_git_success(tmp_path: Path) -> None:
-    with patch("eyegitness.git.runner.subprocess.run") as mock_run:
-        mock_run.return_value.stdout = b"example output\n"
+    with patch("eyegitness.git.runner.asyncio.create_subprocess_exec") as mock_spawn:
+        process = mock_spawn.return_value
+        process.communicate = AsyncMock(return_value=(b"example output\n", b""))
+        process.returncode = 0
 
-        result = run_git("status", "--porcelain=v1", "-z", cwd=tmp_path)
+        result = asyncio.run(run_git("status", "--porcelain=v1", "-z", cwd=tmp_path))
 
         assert result == "example output\n"
-        mock_run.assert_called_once_with(
-            ["git", "status", "--porcelain=v1", "-z"],
+        mock_spawn.assert_awaited_once_with(
+            "git",
+            "status",
+            "--porcelain=v1",
+            "-z",
             cwd=tmp_path,
-            capture_output=True,
-            check=True,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
         )
+        process.communicate.assert_awaited_once_with()
 
 
 def test_run_git_io_error(tmp_path: Path) -> None:
     error = FileNotFoundError("git executable not found")
 
-    with patch("eyegitness.git.runner.subprocess.run", side_effect=error):
+    with patch("eyegitness.git.runner.asyncio.create_subprocess_exec", side_effect=error):
         with pytest.raises(GitIOError) as exc:
-            run_git("status", cwd=tmp_path)
+            asyncio.run(run_git("status", cwd=tmp_path))
 
     assert str(exc.value) == "Git IO Error: git executable not found"
     assert exc.value.__cause__ is error
 
 
-def test_run_git_command_error(tmp_path: Path) -> None:
-    error = subprocess.CalledProcessError(
-        returncode=128,
-        cmd=["git", "status"],
-        stderr="fatal: not a git repository\n",
-    )
+@pytest.mark.parametrize(
+    ("returncode", "stderr"),
+    [(128, b"fatal: not a git repository\n"), (1, b"")],
+)
+def test_run_git_command_error(tmp_path: Path, returncode: int, stderr: bytes) -> None:
+    with patch("eyegitness.git.runner.asyncio.create_subprocess_exec") as mock_spawn:
+        process = mock_spawn.return_value
+        process.communicate = AsyncMock(return_value=(b"", stderr))
+        process.returncode = returncode
 
-    with patch("eyegitness.git.runner.subprocess.run", side_effect=error):
         with pytest.raises(GitCommandError) as exc:
-            run_git("status", cwd=tmp_path)
+            asyncio.run(run_git("status", cwd=tmp_path))
 
-    assert str(exc.value) == "Git Command Error: fatal: not a git repository"
-    assert exc.value.__cause__ is error
+    error = exc.value.__cause__
+    assert isinstance(error, subprocess.CalledProcessError)
+    assert error.returncode == returncode
+    assert error.cmd == ["git", "status"]
+    assert error.stderr == stderr
+    message = "fatal: not a git repository" if stderr else str(error)
+    assert str(exc.value) == f"Git Command Error: {message}"
 
 
-def test_run_git_empty_stderr(tmp_path: Path) -> None:
-    error = subprocess.CalledProcessError(returncode=1, cmd=["git", "status"], stderr="")
+def test_run_git_cancellation(tmp_path: Path) -> None:
+    with patch("eyegitness.git.runner.asyncio.create_subprocess_exec") as mock_spawn:
+        process = mock_spawn.return_value = Mock(spec=asyncio.subprocess.Process)
+        process.returncode = None
+        process.communicate = AsyncMock(side_effect=[asyncio.CancelledError(), (b"", b"")])
 
-    with patch("eyegitness.git.runner.subprocess.run", side_effect=error):
-        with pytest.raises(GitCommandError) as exc:
-            run_git("status", cwd=tmp_path)
+        with pytest.raises(asyncio.CancelledError):
+            asyncio.run(run_git("status", cwd=tmp_path))
 
-    assert str(exc.value) == f"Git Command Error: {error}"
-    assert exc.value.__cause__ is error
+        process.kill.assert_called_once_with()
+        assert process.communicate.await_count == 2
