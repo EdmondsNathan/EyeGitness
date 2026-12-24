@@ -42,6 +42,7 @@ def _parse_status(output: str) -> list[GitFile]:
         original_path = None
 
         # Consume Original Path for Renames and Copies
+        # Git emits the original path as a separate NUL-delimited field.
         if _has_original_path(state):
             original = next(fields, None)
 
