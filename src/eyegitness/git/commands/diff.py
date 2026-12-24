@@ -142,7 +142,7 @@ def _diff_untracked(repository: RepositoryPath, file: GitFile) -> Diff:
     # Build the File Addition Hunk
     hunk = DiffHunk(
         old_span=FileSpan(start=0, count=0),
-        new_span=FileSpan(start=0, count=len(diff_lines)),
+        new_span=FileSpan(start=1, count=len(diff_lines)),
         header_text=None,
         lines=diff_lines,
     )
