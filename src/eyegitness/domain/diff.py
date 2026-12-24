@@ -27,7 +27,7 @@ class FileSpan:
 class DiffHunk:
     old_span: FileSpan
     new_span: FileSpan
-    header: str | None
+    header_text: str | None
     lines: tuple[DiffLine, ...]
 
 
