@@ -96,9 +96,10 @@ def _parse_hunk(raw_hunk: list[str]) -> DiffHunk:
         )
 
     # Build Hunk with Default Span Counts
+    # Git omits the count when a span contains one line.
     return DiffHunk(
-        old_span=FileSpan(int(old_start), int(old_count or "1")),
-        new_span=FileSpan(int(new_start), int(new_count or "1")),
+        old_span=FileSpan(int(old_start), int(old_count or 1)),
+        new_span=FileSpan(int(new_start), int(new_count or 1)),
         header_text=header_text,
         lines=tuple(lines),
     )
