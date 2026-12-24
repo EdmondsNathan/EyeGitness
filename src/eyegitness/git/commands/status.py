@@ -14,9 +14,11 @@ from eyegitness.git.exceptions import GitParseError
 from eyegitness.git.runner import run_git
 
 
-def status(repository: RepositoryPath) -> list[GitFile]:
+async def status(repository: RepositoryPath) -> list[GitFile]:
     """Return the status of changed and untracked repository files."""
-    output = run_git("status", "--porcelain=v1", "-z", "--untracked-files=all", cwd=repository)
+    output = await run_git(
+        "status", "--porcelain=v1", "-z", "--untracked-files=all", cwd=repository
+    )
     return _parse_status(output)
 
 
