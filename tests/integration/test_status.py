@@ -7,7 +7,7 @@ from eyegitness.domain import FileStatus, GitFile, NormalState, RepositoryPath, 
 
 
 def test_status_empty_repository(git_repo: Path) -> None:
-    assert asyncio.run(git.status(RepositoryPath(git_repo))) == []
+    assert asyncio.run(git.status(RepositoryPath(git_repo))) == ()
 
 
 def test_status_changed_and_untracked_files(git_repo: Path) -> None:

@@ -14,8 +14,7 @@ from eyegitness.git.exceptions import GitParseError
 from eyegitness.git.runner import run_git
 
 
-# TODO: Return a tuple
-async def status(repository: RepositoryPath) -> list[GitFile]:
+async def status(repository: RepositoryPath) -> tuple[GitFile, ...]:
     """Return the status of changed and untracked repository files."""
     output = await run_git(
         "status", "--porcelain=v1", "-z", "--untracked-files=all", cwd=repository
@@ -23,10 +22,10 @@ async def status(repository: RepositoryPath) -> list[GitFile]:
     return _parse_status(output)
 
 
-def _parse_status(output: str) -> list[GitFile]:
+def _parse_status(output: str) -> tuple[GitFile, ...]:
     # Validate Status Output
     if not output:
-        return []
+        return tuple()
 
     if not output.endswith("\0"):
         raise GitParseError("Missing NUL terminator in status output.")
@@ -63,7 +62,7 @@ def _parse_status(output: str) -> list[GitFile]:
             )
         )
 
-    return files
+    return tuple(files)
 
 
 def _parse_xy(xy: str) -> FileState:
