@@ -8,11 +8,16 @@
 - Explain unfamiliar concepts when asked and help the user understand how the implementation works.
 - Keep implementation summaries concise while identifying significant changes and their rationale.
 
+## Setup and verification
+
+- Use Python 3.12 or newer with `uv`, `just`, and Git on your PATH. Run `just sync` to install dependencies from `uv.lock`.
+- Run `just check` for the full suite. Use `just lint-check`, `just format-check`, `just typecheck`, or `just test` to run individual checks.
+- Integration tests use temporary Git repositories. The shared fixture sets the test identity and disables commit signing locally in those repositories.
+
 ## Model selection and delegation
 
 - Prioritize minimizing token costs while maintaining correctness.
-- Prefer Luna for routine implementation, exploration, documentation, testing, and refactoring.
-- Use Sol for consequential design decisions, complex debugging, and difficult implementation problems.
+- When choosing a model for a delegated task, prefer Luna for routine implementation, exploration, documentation, testing, and refactoring. Use Sol for consequential design decisions, complex debugging, and difficult implementation problems.
 - Delegate only when expected token savings justify the coordination overhead.
 - Avoid redundant exploration, reviews, and verification.
 - Give delegated agents concise context and acceptance criteria.
