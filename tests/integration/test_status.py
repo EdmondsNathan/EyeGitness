@@ -1,3 +1,4 @@
+import asyncio
 import subprocess
 from pathlib import Path
 
@@ -6,7 +7,7 @@ from eyegitness.domain import FileStatus, GitFile, NormalState, RepositoryPath, 
 
 
 def test_status_empty_repository(git_repo: Path) -> None:
-    assert git.status(RepositoryPath(git_repo)) == []
+    assert asyncio.run(git.status(RepositoryPath(git_repo))) == []
 
 
 def test_status_changed_and_untracked_files(git_repo: Path) -> None:
@@ -34,7 +35,7 @@ def test_status_changed_and_untracked_files(git_repo: Path) -> None:
     (git_repo / "untracked").mkdir()
     (git_repo / "untracked" / "new file.txt").touch()
 
-    assert set(git.status(RepositoryPath(git_repo))) == {
+    assert set(asyncio.run(git.status(RepositoryPath(git_repo)))) == {
         GitFile(path=Path("modified.py"), state=NormalState(None, FileStatus.MODIFIED)),
         GitFile(path=Path("added.py"), state=NormalState(FileStatus.ADDED, None)),
         GitFile(

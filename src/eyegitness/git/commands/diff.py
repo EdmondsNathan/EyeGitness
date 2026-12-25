@@ -1,3 +1,4 @@
+import asyncio
 import os
 import re
 from dataclasses import replace
@@ -25,11 +26,11 @@ class DiffMode(Enum):
     UNSTAGED = auto()
 
 
-def diff(repository: RepositoryPath, file: GitFile, mode: DiffMode) -> Diff:
+async def diff(repository: RepositoryPath, file: GitFile, mode: DiffMode) -> Diff:
     """Return the diff of a Git file."""
     # Handle Untracked Files
     if isinstance(file.state, UntrackedState):
-        return _diff_untracked(repository, file)
+        return await asyncio.to_thread(_diff_untracked, repository, file)
 
     # Build Git Diff Arguments
     args = ["diff", "--no-color"]
@@ -40,7 +41,7 @@ def diff(repository: RepositoryPath, file: GitFile, mode: DiffMode) -> Diff:
         args.append(str(file.original_path))
 
     # Run and Parse Git Diff
-    output = run_git(*args, cwd=repository)
+    output = await run_git(*args, cwd=repository)
     return _parse_diff(output, file)
 
 

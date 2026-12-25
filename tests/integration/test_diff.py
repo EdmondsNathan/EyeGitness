@@ -1,3 +1,4 @@
+import asyncio
 import subprocess
 from pathlib import Path
 
@@ -23,9 +24,9 @@ def test_diff_mode(git_repo: Path, mode: git.DiffMode, removed: str, added: str)
     path.write_text("staged\n")
     subprocess.run(["git", "add", "file.txt"], cwd=git_repo, check=True)
     path.write_text("working tree\n")
-    (file,) = git.status(repository)
+    (file,) = asyncio.run(git.status(repository))
 
-    result = git.diff(repository, file, mode)
+    result = asyncio.run(git.diff(repository, file, mode))
 
     assert isinstance(result, TextDiff)
     (hunk,) = result.hunks
@@ -39,9 +40,9 @@ def test_diff_mode(git_repo: Path, mode: git.DiffMode, removed: str, added: str)
 def test_untracked_text(git_repo: Path, has_final_newline: bool) -> None:
     repository = RepositoryPath(git_repo)
     (git_repo / "file.txt").write_bytes(b"first\nlast" + (b"\n" if has_final_newline else b""))
-    (file,) = git.status(repository)
+    (file,) = asyncio.run(git.status(repository))
 
-    result = git.diff(repository, file, git.DiffMode.UNSTAGED)
+    result = asyncio.run(git.diff(repository, file, git.DiffMode.UNSTAGED))
 
     assert isinstance(result, TextDiff)
     (hunk,) = result.hunks
@@ -56,17 +57,19 @@ def test_untracked_text(git_repo: Path, has_final_newline: bool) -> None:
 def test_untracked_empty_file(git_repo: Path) -> None:
     repository = RepositoryPath(git_repo)
     (git_repo / "empty.txt").touch()
-    (file,) = git.status(repository)
+    (file,) = asyncio.run(git.status(repository))
 
-    assert git.diff(repository, file, git.DiffMode.UNSTAGED) == TextDiff(file=file, hunks=())
+    assert asyncio.run(git.diff(repository, file, git.DiffMode.UNSTAGED)) == TextDiff(
+        file=file, hunks=()
+    )
 
 
 def test_untracked_binary_file(git_repo: Path) -> None:
     repository = RepositoryPath(git_repo)
     (git_repo / "binary.dat").write_bytes(b"binary\0content")
-    (file,) = git.status(repository)
+    (file,) = asyncio.run(git.status(repository))
 
-    assert git.diff(repository, file, git.DiffMode.UNSTAGED) == BinaryDiff(file=file)
+    assert asyncio.run(git.diff(repository, file, git.DiffMode.UNSTAGED)) == BinaryDiff(file=file)
 
 
 def test_staged_rename_with_edit(git_repo: Path) -> None:
@@ -79,10 +82,10 @@ def test_staged_rename_with_edit(git_repo: Path) -> None:
     subprocess.run(["git", "mv", "old.txt", "new.txt"], cwd=git_repo, check=True)
     (git_repo / "new.txt").write_text(context + "after\n")
     subprocess.run(["git", "add", "new.txt"], cwd=git_repo, check=True)
-    (file,) = git.status(repository)
+    (file,) = asyncio.run(git.status(repository))
     assert file.original_path == Path("old.txt")
 
-    result = git.diff(repository, file, git.DiffMode.STAGED)
+    result = asyncio.run(git.diff(repository, file, git.DiffMode.STAGED))
 
     assert isinstance(result, TextDiff)
     (hunk,) = result.hunks
