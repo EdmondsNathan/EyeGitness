@@ -8,7 +8,7 @@ from .git_file import (
     NormalState,
     UntrackedState,
 )
-from .repository import RepositoryPath
+from .repository import RepositoryPath, RepositorySnapshot
 
 __all__ = [
     "GitFile",
@@ -19,6 +19,7 @@ __all__ = [
     "UntrackedState",
     "ConflictedState",
     "RepositoryPath",
+    "RepositorySnapshot",
     "Diff",
     "TextDiff",
     "BinaryDiff",
