@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pytest
 
+from eyegitness.application.git import GitParseError
+from eyegitness.application.git.commands.status import _parse_status
 from eyegitness.domain import (
     ConflictedState,
     ConflictKind,
@@ -10,8 +12,6 @@ from eyegitness.domain import (
     NormalState,
     UntrackedState,
 )
-from eyegitness.git import GitParseError
-from eyegitness.git.commands.status import _parse_status
 
 
 def test_empty_output() -> None:

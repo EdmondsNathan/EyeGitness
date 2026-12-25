@@ -2,6 +2,8 @@ from pathlib import Path
 
 import pytest
 
+from eyegitness.application.git import GitParseError
+from eyegitness.application.git.commands.diff import _parse_diff
 from eyegitness.domain import (
     BinaryDiff,
     DiffLine,
@@ -11,8 +13,6 @@ from eyegitness.domain import (
     NormalState,
     TextDiff,
 )
-from eyegitness.git import GitParseError
-from eyegitness.git.commands.diff import _parse_diff
 
 FILE = GitFile(Path("file.txt"), NormalState(None, None))
 

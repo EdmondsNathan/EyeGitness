@@ -10,8 +10,9 @@ from eyegitness.domain import (
     RepositoryPath,
     UntrackedState,
 )
-from eyegitness.git.exceptions import GitParseError
-from eyegitness.git.runner import run_git
+
+from ..exceptions import GitParseError
+from ..runner import run_git
 
 
 async def status(repository: RepositoryPath) -> tuple[GitFile, ...]:

@@ -1,7 +1,12 @@
 from dataclasses import dataclass
-from enum import StrEnum
+from enum import Enum, StrEnum, auto
 
 from eyegitness.domain.git_file import GitFile
+
+
+class DiffMode(Enum):
+    STAGED = auto()
+    UNSTAGED = auto()
 
 
 class DiffLineKind(StrEnum):
