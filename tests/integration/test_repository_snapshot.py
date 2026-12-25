@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from eyegitness.application import discover_repository, git, load_repository_snapshot
+from eyegitness.application import GitError, discover_repository, load_repository_snapshot
 from eyegitness.domain import GitFile, UntrackedState
 
 
@@ -27,6 +27,6 @@ def test_load_snapshot_with_no_changes(git_repo: Path) -> None:
 
 
 def test_load_snapshot_outside_repository(tmp_path: Path) -> None:
-    with pytest.raises(git.GitCommandError):
+    with pytest.raises(GitError):
         repository = asyncio.run(discover_repository(tmp_path))
         asyncio.run(load_repository_snapshot(repository))

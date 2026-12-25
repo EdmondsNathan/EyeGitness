@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from eyegitness.application import diff, git
+from eyegitness.application import diff, load_repository_snapshot
 from eyegitness.domain import (
     BinaryDiff,
     DiffLine,
@@ -32,7 +32,7 @@ def test_diff_mode(git_repo: Path, mode: DiffMode, removed: str, added: str) -> 
     path.write_text("staged\n")
     subprocess.run(["git", "add", "file.txt"], cwd=git_repo, check=True)
     path.write_text("working tree\n")
-    (file,) = asyncio.run(git.status(repository))
+    (file,) = asyncio.run(load_repository_snapshot(repository)).files
 
     result = asyncio.run(diff(repository, file, mode))
 
@@ -48,7 +48,7 @@ def test_diff_mode(git_repo: Path, mode: DiffMode, removed: str, added: str) -> 
 def test_untracked_text(git_repo: Path, has_final_newline: bool) -> None:
     repository = RepositoryPath(git_repo)
     (git_repo / "file.txt").write_bytes(b"first\nlast" + (b"\n" if has_final_newline else b""))
-    (file,) = asyncio.run(git.status(repository))
+    (file,) = asyncio.run(load_repository_snapshot(repository)).files
 
     result = asyncio.run(diff(repository, file, DiffMode.UNSTAGED))
 
@@ -65,7 +65,7 @@ def test_untracked_text(git_repo: Path, has_final_newline: bool) -> None:
 def test_untracked_empty_file(git_repo: Path) -> None:
     repository = RepositoryPath(git_repo)
     (git_repo / "empty.txt").touch()
-    (file,) = asyncio.run(git.status(repository))
+    (file,) = asyncio.run(load_repository_snapshot(repository)).files
 
     assert asyncio.run(diff(repository, file, DiffMode.UNSTAGED)) == TextDiff(
         file=file, hunks=()
@@ -75,7 +75,7 @@ def test_untracked_empty_file(git_repo: Path) -> None:
 def test_untracked_binary_file(git_repo: Path) -> None:
     repository = RepositoryPath(git_repo)
     (git_repo / "binary.dat").write_bytes(b"binary\0content")
-    (file,) = asyncio.run(git.status(repository))
+    (file,) = asyncio.run(load_repository_snapshot(repository)).files
 
     assert asyncio.run(diff(repository, file, DiffMode.UNSTAGED)) == BinaryDiff(file=file)
 
@@ -90,7 +90,7 @@ def test_staged_rename_with_edit(git_repo: Path) -> None:
     subprocess.run(["git", "mv", "old.txt", "new.txt"], cwd=git_repo, check=True)
     (git_repo / "new.txt").write_text(context + "after\n")
     subprocess.run(["git", "add", "new.txt"], cwd=git_repo, check=True)
-    (file,) = asyncio.run(git.status(repository))
+    (file,) = asyncio.run(load_repository_snapshot(repository)).files
     assert file.original_path == Path("old.txt")
 
     result = asyncio.run(diff(repository, file, DiffMode.STAGED))
