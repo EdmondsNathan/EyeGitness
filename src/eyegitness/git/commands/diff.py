@@ -4,17 +4,18 @@ import re
 from dataclasses import replace
 from enum import Enum, auto
 
-from eyegitness.domain.diff import (
+from eyegitness.domain import (
     BinaryDiff,
     Diff,
     DiffHunk,
     DiffLine,
     DiffLineKind,
     FileSpan,
+    GitFile,
+    RepositoryPath,
     TextDiff,
+    UntrackedState,
 )
-from eyegitness.domain.git_file import GitFile, UntrackedState
-from eyegitness.domain.repository import RepositoryPath
 from eyegitness.git.exceptions import GitIOError, GitParseError
 from eyegitness.git.runner import run_git
 

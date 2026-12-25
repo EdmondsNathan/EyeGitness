@@ -1,15 +1,15 @@
 from pathlib import Path
 
-from eyegitness.domain.git_file import (
+from eyegitness.domain import (
     ConflictedState,
     ConflictKind,
     FileState,
     FileStatus,
     GitFile,
     NormalState,
+    RepositoryPath,
     UntrackedState,
 )
-from eyegitness.domain.repository import RepositoryPath
 from eyegitness.git.exceptions import GitParseError
 from eyegitness.git.runner import run_git
 

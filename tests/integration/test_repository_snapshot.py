@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from eyegitness import git
-from eyegitness.application.repository import load_repository_snapshot
+from eyegitness.application import load_repository_snapshot
 from eyegitness.domain import GitFile, UntrackedState
 
 

@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from eyegitness.domain.repository import RepositoryPath
+from eyegitness.domain import RepositoryPath
 from eyegitness.git.runner import run_git
 
 
