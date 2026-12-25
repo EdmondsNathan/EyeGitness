@@ -14,6 +14,7 @@ from eyegitness.git.exceptions import GitParseError
 from eyegitness.git.runner import run_git
 
 
+# TODO: Return a tuple
 async def status(repository: RepositoryPath) -> list[GitFile]:
     """Return the status of changed and untracked repository files."""
     output = await run_git(

@@ -26,6 +26,7 @@ class DiffMode(Enum):
     UNSTAGED = auto()
 
 
+# TODO: Add a max bytes parameter
 async def diff(repository: RepositoryPath, file: GitFile, mode: DiffMode) -> Diff:
     """Return the diff of a Git file."""
     # Handle Untracked Files
@@ -109,7 +110,6 @@ def _parse_hunk(raw_hunk: list[str]) -> DiffHunk:
 def _diff_untracked(repository: RepositoryPath, file: GitFile) -> Diff:
     # Read Untracked File
     path = repository / file.path
-
     try:
         data = path.read_bytes()
     except OSError as error:
