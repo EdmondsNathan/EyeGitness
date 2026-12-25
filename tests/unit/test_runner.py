@@ -5,17 +5,16 @@ from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
-from eyegitness.git import GitCommandError, GitIOError
-from eyegitness.git.runner import run_git
+from eyegitness.application.git import GitCommandError, GitIOError, runner
 
 
 def test_run_git_success(tmp_path: Path) -> None:
-    with patch("eyegitness.git.runner.asyncio.create_subprocess_exec") as mock_spawn:
+    with patch.object(runner.asyncio, "create_subprocess_exec") as mock_spawn:
         process = mock_spawn.return_value
         process.communicate = AsyncMock(return_value=(b"example output\n", b""))
         process.returncode = 0
 
-        result = asyncio.run(run_git("status", "--porcelain=v1", "-z", cwd=tmp_path))
+        result = asyncio.run(runner.run_git("status", "--porcelain=v1", "-z", cwd=tmp_path))
 
         assert result == "example output\n"
         mock_spawn.assert_awaited_once_with(
@@ -33,9 +32,9 @@ def test_run_git_success(tmp_path: Path) -> None:
 def test_run_git_io_error(tmp_path: Path) -> None:
     error = FileNotFoundError("git executable not found")
 
-    with patch("eyegitness.git.runner.asyncio.create_subprocess_exec", side_effect=error):
+    with patch.object(runner.asyncio, "create_subprocess_exec", side_effect=error):
         with pytest.raises(GitIOError) as exc:
-            asyncio.run(run_git("status", cwd=tmp_path))
+            asyncio.run(runner.run_git("status", cwd=tmp_path))
 
     assert str(exc.value) == "Git IO Error: git executable not found"
     assert exc.value.__cause__ is error
@@ -46,13 +45,13 @@ def test_run_git_io_error(tmp_path: Path) -> None:
     [(128, b"fatal: not a git repository\n"), (1, b"")],
 )
 def test_run_git_command_error(tmp_path: Path, returncode: int, stderr: bytes) -> None:
-    with patch("eyegitness.git.runner.asyncio.create_subprocess_exec") as mock_spawn:
+    with patch.object(runner.asyncio, "create_subprocess_exec") as mock_spawn:
         process = mock_spawn.return_value
         process.communicate = AsyncMock(return_value=(b"", stderr))
         process.returncode = returncode
 
         with pytest.raises(GitCommandError) as exc:
-            asyncio.run(run_git("status", cwd=tmp_path))
+            asyncio.run(runner.run_git("status", cwd=tmp_path))
 
     error = exc.value.__cause__
     assert isinstance(error, subprocess.CalledProcessError)
@@ -64,13 +63,13 @@ def test_run_git_command_error(tmp_path: Path, returncode: int, stderr: bytes) -
 
 
 def test_run_git_cancellation(tmp_path: Path) -> None:
-    with patch("eyegitness.git.runner.asyncio.create_subprocess_exec") as mock_spawn:
+    with patch.object(runner.asyncio, "create_subprocess_exec") as mock_spawn:
         process = mock_spawn.return_value = Mock(spec=asyncio.subprocess.Process)
         process.returncode = None
         process.communicate = AsyncMock(side_effect=[asyncio.CancelledError(), (b"", b"")])
 
         with pytest.raises(asyncio.CancelledError):
-            asyncio.run(run_git("status", cwd=tmp_path))
+            asyncio.run(runner.run_git("status", cwd=tmp_path))
 
         process.kill.assert_called_once_with()
         assert process.communicate.await_count == 2

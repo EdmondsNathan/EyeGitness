@@ -2,7 +2,7 @@ import asyncio
 import subprocess
 from pathlib import Path
 
-import eyegitness.git as git
+from eyegitness.application import git
 from eyegitness.domain import FileStatus, GitFile, NormalState, RepositoryPath, UntrackedState
 
 

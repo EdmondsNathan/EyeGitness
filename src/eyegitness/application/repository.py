@@ -1,7 +1,8 @@
 from pathlib import Path
 
 from eyegitness.domain import Diff, GitFile, RepositoryPath, RepositorySnapshot
-from eyegitness.git import DiffMode, diff, discover_repository, status
+
+from .git import DiffMode, diff, discover_repository, status
 
 
 async def discover_repository_path(path: Path) -> RepositoryPath:

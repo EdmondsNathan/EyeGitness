@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-import eyegitness.git as git
+from eyegitness.application import git
 from eyegitness.domain import BinaryDiff, DiffLine, DiffLineKind, FileSpan, RepositoryPath, TextDiff
 
 

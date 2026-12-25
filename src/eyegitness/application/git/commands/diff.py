@@ -16,8 +16,9 @@ from eyegitness.domain import (
     TextDiff,
     UntrackedState,
 )
-from eyegitness.git.exceptions import GitIOError, GitParseError
-from eyegitness.git.runner import run_git
+
+from ..exceptions import GitIOError, GitParseError
+from ..runner import run_git
 
 _HUNK_HEADER = re.compile(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?: (.*))?")
 
