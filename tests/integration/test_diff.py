@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from eyegitness.application import git
+from eyegitness.application import diff, git
 from eyegitness.domain import (
     BinaryDiff,
     DiffLine,
@@ -34,7 +34,7 @@ def test_diff_mode(git_repo: Path, mode: DiffMode, removed: str, added: str) -> 
     path.write_text("working tree\n")
     (file,) = asyncio.run(git.status(repository))
 
-    result = asyncio.run(git.diff(repository, file, mode))
+    result = asyncio.run(diff(repository, file, mode))
 
     assert isinstance(result, TextDiff)
     (hunk,) = result.hunks
@@ -50,7 +50,7 @@ def test_untracked_text(git_repo: Path, has_final_newline: bool) -> None:
     (git_repo / "file.txt").write_bytes(b"first\nlast" + (b"\n" if has_final_newline else b""))
     (file,) = asyncio.run(git.status(repository))
 
-    result = asyncio.run(git.diff(repository, file, DiffMode.UNSTAGED))
+    result = asyncio.run(diff(repository, file, DiffMode.UNSTAGED))
 
     assert isinstance(result, TextDiff)
     (hunk,) = result.hunks
@@ -67,7 +67,7 @@ def test_untracked_empty_file(git_repo: Path) -> None:
     (git_repo / "empty.txt").touch()
     (file,) = asyncio.run(git.status(repository))
 
-    assert asyncio.run(git.diff(repository, file, DiffMode.UNSTAGED)) == TextDiff(
+    assert asyncio.run(diff(repository, file, DiffMode.UNSTAGED)) == TextDiff(
         file=file, hunks=()
     )
 
@@ -77,7 +77,7 @@ def test_untracked_binary_file(git_repo: Path) -> None:
     (git_repo / "binary.dat").write_bytes(b"binary\0content")
     (file,) = asyncio.run(git.status(repository))
 
-    assert asyncio.run(git.diff(repository, file, DiffMode.UNSTAGED)) == BinaryDiff(file=file)
+    assert asyncio.run(diff(repository, file, DiffMode.UNSTAGED)) == BinaryDiff(file=file)
 
 
 def test_staged_rename_with_edit(git_repo: Path) -> None:
@@ -93,7 +93,7 @@ def test_staged_rename_with_edit(git_repo: Path) -> None:
     (file,) = asyncio.run(git.status(repository))
     assert file.original_path == Path("old.txt")
 
-    result = asyncio.run(git.diff(repository, file, DiffMode.STAGED))
+    result = asyncio.run(diff(repository, file, DiffMode.STAGED))
 
     assert isinstance(result, TextDiff)
     (hunk,) = result.hunks

@@ -3,7 +3,7 @@ from pathlib import Path
 
 import pytest
 
-from eyegitness.application import git, load_repository_snapshot
+from eyegitness.application import discover_repository, git, load_repository_snapshot
 from eyegitness.domain import GitFile, UntrackedState
 
 
@@ -12,7 +12,7 @@ def test_load_snapshot_from_nested_directory(git_repo: Path) -> None:
     nested.mkdir()
     (nested / "new file.txt").touch()
 
-    repository = asyncio.run(git.discover_repository(nested))
+    repository = asyncio.run(discover_repository(nested))
     snapshot = asyncio.run(load_repository_snapshot(repository))
 
     assert snapshot.path == git_repo
@@ -20,7 +20,7 @@ def test_load_snapshot_from_nested_directory(git_repo: Path) -> None:
 
 
 def test_load_snapshot_with_no_changes(git_repo: Path) -> None:
-    repository = asyncio.run(git.discover_repository(git_repo))
+    repository = asyncio.run(discover_repository(git_repo))
     snapshot = asyncio.run(load_repository_snapshot(repository))
 
     assert snapshot.files == ()
@@ -28,5 +28,5 @@ def test_load_snapshot_with_no_changes(git_repo: Path) -> None:
 
 def test_load_snapshot_outside_repository(tmp_path: Path) -> None:
     with pytest.raises(git.GitCommandError):
-        repository = asyncio.run(git.discover_repository(tmp_path))
+        repository = asyncio.run(discover_repository(tmp_path))
         asyncio.run(load_repository_snapshot(repository))
