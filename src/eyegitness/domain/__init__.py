@@ -1,4 +1,4 @@
-from .diff import BinaryDiff, Diff, DiffHunk, DiffLine, DiffLineKind, FileSpan, TextDiff
+from .diff import BinaryDiff, Diff, DiffHunk, DiffLine, DiffLineKind, DiffMode, FileSpan, TextDiff
 from .git_file import (
     ConflictedState,
     ConflictKind,
@@ -21,6 +21,7 @@ __all__ = [
     "RepositoryPath",
     "RepositorySnapshot",
     "Diff",
+    "DiffMode",
     "TextDiff",
     "BinaryDiff",
     "DiffHunk",

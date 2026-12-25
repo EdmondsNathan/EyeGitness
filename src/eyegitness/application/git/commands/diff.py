@@ -2,7 +2,6 @@ import asyncio
 import os
 import re
 from dataclasses import replace
-from enum import Enum, auto
 
 from eyegitness.domain import (
     BinaryDiff,
@@ -10,6 +9,7 @@ from eyegitness.domain import (
     DiffHunk,
     DiffLine,
     DiffLineKind,
+    DiffMode,
     FileSpan,
     GitFile,
     RepositoryPath,
@@ -21,11 +21,6 @@ from ..exceptions import GitIOError, GitParseError
 from ..runner import run_git
 
 _HUNK_HEADER = re.compile(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@(?: (.*))?")
-
-
-class DiffMode(Enum):
-    STAGED = auto()
-    UNSTAGED = auto()
 
 
 # TODO: Add a max bytes parameter
